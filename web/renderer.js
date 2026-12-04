@@ -57,6 +57,10 @@ function updateDisplayMode(mode) {
   });
 }
 
+window.__TAURI__.event.listen('display-mode-changed', ({ payload: mode }) => {
+  updateDisplayMode(mode);
+}).catch((error) => console.error('Could not subscribe to display mode changes:', error));
+
 async function changeDisplayMode(mode) {
   try {
     await invoke('set_display_mode', { mode });
