@@ -81,18 +81,18 @@ transparentModeButton.addEventListener('click', () => {
   changeDisplayMode(mode);
 });
 
-window.__TAURI__.event.listen('display-controls-availability-changed', ({ payload: available }) => {
-  displayModeButtons.forEach((button) => {
-    button.hidden = !available;
-  });
-}).catch((error) => console.error('Could not subscribe to display control availability changes:', error));
+function updateDisplayControls(options) {
+  const visibleMode = window.WhatNWhenDisplayModeControls.getVisibleMode(options);
+  hideModeButton.hidden = visibleMode !== 'hide';
+  transparentModeButton.hidden = visibleMode !== 'transparent';
+}
+
+window.__TAURI__.event.listen('display-controls-changed', ({ payload: options }) => {
+  updateDisplayControls(options);
+}).catch((error) => console.error('Could not subscribe to display control changes:', error));
 
 invoke('get_options')
-  .then((options) => {
-    displayModeButtons.forEach((button) => {
-      button.hidden = !options.showDisplayModeControls;
-    });
-  })
+  .then(updateDisplayControls)
   .catch((error) => console.error('Could not load display mode control setting:', error));
 
 document.getElementById('refresh-btn').addEventListener('click', () => call('refresh_calendar'));
