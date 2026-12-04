@@ -31,3 +31,18 @@ test('does not hide controls when the options payload is incomplete', () => {
   assert.equal(getVisibleMode({ desktopToggleAction: 'unexpected' }), 'hide');
   assert.equal(getVisibleMode(undefined), 'hide');
 });
+
+test('keeps the display control slots before Settings in the title bar', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '../web/index.html'), 'utf8');
+  const hide = html.indexOf('id="hide-mode-btn"');
+  const transparent = html.indexOf('id="transparent-mode-btn"');
+  const settings = html.indexOf('id="options-btn"');
+
+  assert.notEqual(hide, -1);
+  assert.notEqual(transparent, -1);
+  assert.notEqual(settings, -1);
+  assert.ok(hide < settings);
+  assert.ok(transparent < settings);
+});
