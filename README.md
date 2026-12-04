@@ -19,6 +19,7 @@ A desktop widget for Windows that embeds [Notion Calendar](https://calendar.noti
 
 - Frameless floating widget with custom title bar
 - Refresh, options, and close buttons
+- Optional Hide and Transparent title-bar modes, with a setting to show or hide their controls
 - Widget Options window (remember window bounds, launch at Windows startup)
 - Optional desktop double-click toggle to hide or show the widget
 - Windows 11 widget with today's date that opens the desktop app (MSIX installation)

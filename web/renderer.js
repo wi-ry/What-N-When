@@ -46,6 +46,55 @@ document.querySelectorAll('.resize-handle').forEach((handle) => {
   });
 });
 
+const hideModeButton = document.getElementById('hide-mode-btn');
+const transparentModeButton = document.getElementById('transparent-mode-btn');
+const displayModeButtons = [hideModeButton, transparentModeButton];
+
+function updateDisplayMode(mode) {
+  displayModeButtons.forEach((button) => {
+    const active = button.dataset.mode === mode;
+    button.setAttribute('aria-pressed', String(active));
+  });
+}
+
+window.__TAURI__.event.listen('display-mode-changed', ({ payload: mode }) => {
+  updateDisplayMode(mode);
+}).catch((error) => console.error('Could not subscribe to display mode changes:', error));
+
+async function changeDisplayMode(mode) {
+  try {
+    await invoke('set_display_mode', { mode });
+    updateDisplayMode(mode);
+  } catch (error) {
+    console.error(`Could not change widget display mode to ${mode}:`, error);
+  }
+}
+
+hideModeButton.dataset.mode = 'hide';
+transparentModeButton.dataset.mode = 'transparent';
+hideModeButton.addEventListener('click', () => {
+  const mode = hideModeButton.getAttribute('aria-pressed') === 'true' ? 'normal' : 'hide';
+  changeDisplayMode(mode);
+});
+transparentModeButton.addEventListener('click', () => {
+  const mode = transparentModeButton.getAttribute('aria-pressed') === 'true' ? 'normal' : 'transparent';
+  changeDisplayMode(mode);
+});
+
+window.__TAURI__.event.listen('display-controls-availability-changed', ({ payload: available }) => {
+  displayModeButtons.forEach((button) => {
+    button.hidden = !available;
+  });
+}).catch((error) => console.error('Could not subscribe to display control availability changes:', error));
+
+invoke('get_options')
+  .then((options) => {
+    displayModeButtons.forEach((button) => {
+      button.hidden = !options.showDisplayModeControls;
+    });
+  })
+  .catch((error) => console.error('Could not load display mode control setting:', error));
+
 document.getElementById('refresh-btn').addEventListener('click', () => call('refresh_calendar'));
 document.getElementById('options-btn').addEventListener('click', () => call('open_options_window'));
 document.getElementById('close-btn').addEventListener('click', () => call('close_window'));

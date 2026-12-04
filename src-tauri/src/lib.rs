@@ -136,6 +136,7 @@ pub fn run() {
         .setup(windows::setup)
         .invoke_handler(tauri::generate_handler![
             get_options,
+            set_display_mode,
             is_debug_build,
             get_desktop_listener_debug,
             test_desktop_toggle,

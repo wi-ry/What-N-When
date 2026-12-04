@@ -48,7 +48,7 @@ jobs:
         run: npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
 
   rust:
-    name: Rust unit tests
+    name: Rust Checks
     runs-on: windows-latest
 
     steps:
@@ -127,7 +127,23 @@ jobs:
 
       - name: Package MSIX
         shell: pwsh
-        run: .github\scripts\package-msix.ps1
+        run: .github\\scripts\\package-msix.ps1
+
+      - name: Prepare portable executable
+        shell: pwsh
+        run: |
+          $portableName = "What-N-When_pr-${{ github.event.pull_request.number }}_${{ github.sha }}_x64-portable.exe"
+          Copy-Item `
+            "src-tauri/target/release/what-n-when.exe" `
+            "src-tauri/target/release/$portableName"
+
+      - name: Upload portable PR build
+        uses: actions/upload-artifact@v4
+        with:
+          name: What-N-When-pr-${{ github.event.pull_request.number }}-${{ github.sha }}-portable-x64
+          path: src-tauri/target/release/What-N-When_pr-${{ github.event.pull_request.number }}_${{ github.sha }}_x64-portable.exe
+          if-no-files-found: error
+          retention-days: 14
 
   ci-gate:
     name: CI gate
