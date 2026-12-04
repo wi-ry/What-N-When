@@ -22,3 +22,12 @@ test('hides the display control when toolbar controls are disabled', () => {
     desktopToggleAction: 'transparent',
   }), null);
 });
+
+test('defaults to Hide when the action is missing', () => {
+  assert.equal(getVisibleMode({ showDisplayModeControls: true }), 'hide');
+});
+
+test('does not hide controls when the options payload is incomplete', () => {
+  assert.equal(getVisibleMode({ desktopToggleAction: 'unexpected' }), 'hide');
+  assert.equal(getVisibleMode(undefined), 'hide');
+});
