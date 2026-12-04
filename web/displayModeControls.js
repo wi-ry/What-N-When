@@ -6,7 +6,10 @@
   root.WhatNWhenDisplayModeControls = api;
 }(globalThis, () => ({
   getVisibleMode(options) {
-    if (!options.showDisplayModeControls) return null;
-    return options.desktopToggleAction === 'transparent' ? 'transparent' : 'hide';
+    // Desktop double-click is the master switch for all desktop toggle controls.
+    if (options?.toggleOnDesktopDoubleClick !== true) return null;
+    if (options?.showDisplayModeControls === false) return null;
+
+    return options?.desktopToggleAction === 'transparent' ? 'transparent' : 'hide';
   },
 })));
