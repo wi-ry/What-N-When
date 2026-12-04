@@ -184,6 +184,7 @@ pub(super) fn reset_options(
         "display-controls-changed",
         serde_json::json!({
             "showDisplayModeControls": options.show_display_mode_controls,
+            "toggleOnDesktopDoubleClick": options.toggle_on_desktop_double_click,
             "desktopToggleAction": match options.desktop_toggle_action {
                 DesktopToggleAction::Hide => "hide",
                 DesktopToggleAction::Transparent => "transparent",
