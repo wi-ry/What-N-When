@@ -46,6 +46,51 @@ document.querySelectorAll('.resize-handle').forEach((handle) => {
   });
 });
 
+const hideModeButton = document.getElementById('hide-mode-btn');
+const transparentModeButton = document.getElementById('transparent-mode-btn');
+const displayModeButtons = [hideModeButton, transparentModeButton];
+
+function updateDisplayMode(mode) {
+  displayModeButtons.forEach((button) => {
+    const active = button.dataset.mode === mode;
+    button.setAttribute('aria-pressed', String(active));
+  });
+}
+
+async function changeDisplayMode(mode) {
+  try {
+    await invoke('set_display_mode', { mode });
+    updateDisplayMode(mode);
+  } catch (error) {
+    console.error(`Could not change widget display mode to ${mode}:`, error);
+  }
+}
+
+hideModeButton.dataset.mode = 'hide';
+transparentModeButton.dataset.mode = 'transparent';
+hideModeButton.addEventListener('click', () => {
+  const mode = hideModeButton.getAttribute('aria-pressed') === 'true' ? 'normal' : 'hide';
+  changeDisplayMode(mode);
+});
+transparentModeButton.addEventListener('click', () => {
+  const mode = transparentModeButton.getAttribute('aria-pressed') === 'true' ? 'normal' : 'transparent';
+  changeDisplayMode(mode);
+});
+
+// A desktop double-click restores the native window outside this webview.
+// Focus returning to the widget therefore means its display mode is Normal.
+appWindow.onFocusChanged(({ payload: focused }) => {
+  if (focused) updateDisplayMode('normal');
+}).catch((error) => console.error('Could not subscribe to window focus changes:', error));
+
+invoke('get_options')
+  .then((options) => {
+    displayModeButtons.forEach((button) => {
+      button.hidden = !options.showDisplayModeControls;
+    });
+  })
+  .catch((error) => console.error('Could not load display mode control setting:', error));
+
 document.getElementById('refresh-btn').addEventListener('click', () => call('refresh_calendar'));
 document.getElementById('options-btn').addEventListener('click', () => call('open_options_window'));
 document.getElementById('close-btn').addEventListener('click', () => call('close_window'));
