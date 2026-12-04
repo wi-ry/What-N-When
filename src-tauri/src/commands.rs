@@ -118,10 +118,16 @@ pub(super) fn save_options(
     if patch.transparency_level.is_some() {
         desktop::apply_transparency_level(&app);
     }
-    if patch.show_display_mode_controls.is_some() {
+    if patch.show_display_mode_controls.is_some() || patch.desktop_toggle_action.is_some() {
         let _ = app.emit(
-            "display-controls-availability-changed",
-            options.show_display_mode_controls,
+            "display-controls-changed",
+            serde_json::json!({
+                "showDisplayModeControls": options.show_display_mode_controls,
+                "desktopToggleAction": match options.desktop_toggle_action {
+                    DesktopToggleAction::Hide => "hide",
+                    DesktopToggleAction::Transparent => "transparent",
+                },
+            }),
         );
     }
 
@@ -170,8 +176,14 @@ pub(super) fn reset_options(
     desktop::set_toggle_action(DesktopToggleAction::default());
     restore_widget(&app);
     let _ = app.emit(
-        "display-controls-availability-changed",
-        options.show_display_mode_controls,
+        "display-controls-changed",
+        serde_json::json!({
+            "showDisplayModeControls": options.show_display_mode_controls,
+            "desktopToggleAction": match options.desktop_toggle_action {
+                DesktopToggleAction::Hide => "hide",
+                DesktopToggleAction::Transparent => "transparent",
+            },
+        }),
     );
     Ok(options_view_with_autostart(options, false))
 }
