@@ -278,8 +278,12 @@ mod windows_impl {
                     set_window_alpha(&window, 0);
                     window.show().map_err(|e| e.to_string())?;
                 }
+                // A layered-window alpha applies to the entire top-level widget,
+                // including the title bar and its controls. Apply it synchronously so
+                // the toolbar cannot remain opaque while a fade is still queued.
+                FADE_GENERATION.fetch_add(1, Ordering::Relaxed);
                 WidgetState::Faded.store();
-                fade_to(app, alpha_from_level(configured_level(app)), FadeEnd::Keep);
+                set_window_alpha(&window, alpha_from_level(configured_level(app)));
                 Ok(())
             }
             _ => Err(format!("Unknown display mode: {mode}")),
