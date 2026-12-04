@@ -48,7 +48,7 @@ jobs:
         run: npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
 
   rust:
-    name: Rust unit tests
+    name: Rust Checks
     runs-on: windows-latest
 
     steps:
