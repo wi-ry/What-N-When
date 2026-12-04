@@ -78,6 +78,9 @@ mod windows_impl {
     // ----- shared state ----------------------------------------------------
 
     static LISTENER_ENABLED: AtomicBool = AtomicBool::new(false);
+    /// Keeps desktop double-click restoration available after the title-bar Hide action,
+    /// even when the optional desktop-toggle setting is disabled.
+    static RESTORE_ONLY_ENABLED: AtomicBool = AtomicBool::new(false);
     static FADE_INSTEAD_OF_HIDE: AtomicBool = AtomicBool::new(false);
     static WIDGET_STATE: AtomicU8 = AtomicU8::new(WidgetState::Visible as u8);
     static CURRENT_ALPHA: AtomicU8 = AtomicU8::new(u8::MAX);
@@ -242,6 +245,7 @@ mod windows_impl {
         }
 
         let previous = WidgetState::load();
+        RESTORE_ONLY_ENABLED.store(false, Ordering::Relaxed);
         WidgetState::Visible.store();
         // Always start a fade when a hide/fade may be in flight: starting one also
         // cancels it (via the generation counter).
@@ -260,6 +264,7 @@ mod windows_impl {
             "normal" => restore(app),
             "hide" => {
                 let _window = main_window(app)?;
+                RESTORE_ONLY_ENABLED.store(true, Ordering::Relaxed);
                 WidgetState::Hiding.store();
                 fade_to(app, 0, FadeEnd::Hide);
                 Ok(())
