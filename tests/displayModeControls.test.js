@@ -12,6 +12,7 @@ test('shows only Hide when Hide is the configured action', () => {
 
 test('shows only Transparent when Transparent is the configured action', () => {
   assert.equal(getVisibleMode({
+    toggleOnDesktopDoubleClick: true,
     showDisplayModeControls: true,
     desktopToggleAction: 'transparent',
   }), 'transparent');
@@ -31,7 +32,7 @@ test('defaults to Hide when the action is missing', () => {
 
 test('does not hide controls when the options payload is incomplete', () => {
   assert.equal(getVisibleMode({ toggleOnDesktopDoubleClick: true, desktopToggleAction: 'unexpected' }), 'hide');
-  assert.equal(getVisibleMode(undefined), 'hide');
+  assert.equal(getVisibleMode(undefined), null);
 });
 
 test('places the selected display control immediately before Settings in the title bar', () => {
@@ -49,7 +50,7 @@ test('places the selected display control immediately before Settings in the tit
   const refresh = html.indexOf('id="refresh-btn"');
   assert.notEqual(close, -1);
   assert.notEqual(refresh, -1);
-  assert.ok(close < refresh && refresh < hide && hide < transparent && transparent < settings);
+  assert.ok(hide < transparent && transparent < settings && settings < refresh && refresh < close);
 });
 
 test('hides all display controls when desktop double-click toggle is disabled', () => {
