@@ -79,6 +79,10 @@ transparentModeButton.addEventListener('click', () => {
 
 // A desktop double-click restores the native window outside this webview.
 // Focus returning to the widget therefore means its display mode is Normal.
+window.__TAURI__.event.listen('display-mode-changed', ({ payload }) => {
+  updateDisplayMode(payload);
+}).catch((error) => console.error('Could not subscribe to display mode changes:', error));
+
 appWindow.onFocusChanged(({ payload: focused }) => {
   if (focused) updateDisplayMode('normal');
 }).catch((error) => console.error('Could not subscribe to window focus changes:', error));
