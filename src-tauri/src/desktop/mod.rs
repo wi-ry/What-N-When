@@ -306,6 +306,12 @@ mod windows_impl {
             }
             _ => restore(app)?,
         }
+        let mode = match WidgetState::load() {
+            WidgetState::Visible => "normal",
+            WidgetState::Faded => "transparent",
+            WidgetState::Hiding | WidgetState::Hidden => "hide",
+        };
+        let _ = app.emit("display-mode-changed", mode);
         bump(&STATS.toggles);
         Ok(())
     }
