@@ -3,6 +3,7 @@ const MAX_TRANSPARENCY_LEVEL = 230; // keep in sync with MAX_TRANSPARENCY_LEVEL 
 const rememberBoundsCheckbox = document.getElementById('remember-bounds');
 const openAtLoginCheckbox = document.getElementById('open-at-login');
 const desktopDoubleClickCheckbox = document.getElementById('desktop-double-click');
+const showDisplayModeControlsCheckbox = document.getElementById('show-display-mode-controls');
 const desktopToggleMode = document.getElementById('desktop-toggle-mode');
 const desktopToggleActionInputs = document.querySelectorAll('input[name="desktop-toggle-action"]');
 const transparencyLevelSlider = document.getElementById('transparency-level');
@@ -55,6 +56,7 @@ function applyOptionsToForm(view) {
     ? ''
     : 'Unavailable in dev builds: it would register the debug executable to run at sign-in. Use an installed release build to change this.';
   openAtLoginRow.classList.toggle('is-disabled', !autostartAvailable);
+  showDisplayModeControlsCheckbox.checked = view.showDisplayModeControls !== false;
   desktopDoubleClickCheckbox.checked = Boolean(view.toggleOnDesktopDoubleClick);
   desktopToggleActionInputs.forEach((input) => {
     input.checked = input.value === (view.desktopToggleAction || 'hide');
@@ -125,6 +127,7 @@ transparencyLevelSlider.addEventListener('input', async () => {
 saveButton.addEventListener('click', async () => {
   const patch = window.WhatNWhenOptions.buildOptionsPatch({
     rememberWindowBounds: rememberBoundsCheckbox.checked,
+    showDisplayModeControls: showDisplayModeControlsCheckbox.checked,
     toggleOnDesktopDoubleClick: desktopDoubleClickCheckbox.checked,
     desktopToggleAction: selectedDesktopToggleAction(),
     transparencyLevel: parseInt(transparencyLevelSlider.value, 10),

@@ -44,7 +44,7 @@ mod windows_impl {
     use std::sync::mpsc::{self, Receiver, Sender};
     use std::sync::{Mutex, OnceLock, PoisonError};
     use std::time::Duration;
-    use tauri::{AppHandle, Manager};
+    use tauri::{AppHandle, Emitter, Manager};
     use windows_sys::Win32::Foundation::{
         CloseHandle, HANDLE, HWND, LPARAM, LRESULT, POINT, WPARAM,
     };
@@ -78,6 +78,9 @@ mod windows_impl {
     // ----- shared state ----------------------------------------------------
 
     static LISTENER_ENABLED: AtomicBool = AtomicBool::new(false);
+    /// Keeps desktop double-click restoration available after the title-bar Hide action,
+    /// even when the optional desktop-toggle setting is disabled.
+    static RESTORE_ONLY_ENABLED: AtomicBool = AtomicBool::new(false);
     static FADE_INSTEAD_OF_HIDE: AtomicBool = AtomicBool::new(false);
     static WIDGET_STATE: AtomicU8 = AtomicU8::new(WidgetState::Visible as u8);
     static CURRENT_ALPHA: AtomicU8 = AtomicU8::new(u8::MAX);
@@ -242,6 +245,7 @@ mod windows_impl {
         }
 
         let previous = WidgetState::load();
+        RESTORE_ONLY_ENABLED.store(false, Ordering::Relaxed);
         WidgetState::Visible.store();
         // Always start a fade when a hide/fade may be in flight: starting one also
         // cancels it (via the generation counter).
@@ -251,7 +255,39 @@ mod windows_impl {
         {
             fade_to(app, u8::MAX, FadeEnd::Keep);
         }
+        let _ = app.emit("display-mode-changed", "normal");
         Ok(())
+    }
+
+    /// Applies an explicit title-bar display mode.
+    pub fn set_display_mode(app: &AppHandle, mode: &str) -> Result<(), String> {
+        let result = match mode {
+            "normal" => restore(app),
+            "hide" => {
+                let _window = main_window(app)?;
+                RESTORE_ONLY_ENABLED.store(true, Ordering::Relaxed);
+                WidgetState::Hiding.store();
+                fade_to(app, 0, FadeEnd::Hide);
+                Ok(())
+            }
+            "transparent" => {
+                // Restore-only desktop clicks are only needed while the window is hidden.
+                RESTORE_ONLY_ENABLED.store(false, Ordering::Relaxed);
+                let window = main_window(app)?;
+                if !window.is_visible().map_err(|e| e.to_string())? {
+                    set_window_alpha(&window, 0);
+                    window.show().map_err(|e| e.to_string())?;
+                }
+                WidgetState::Faded.store();
+                fade_to(app, alpha_from_level(configured_level(app)), FadeEnd::Keep);
+                Ok(())
+            }
+            _ => Err(format!("Unknown display mode: {mode}")),
+        };
+        if result.is_ok() {
+            let _ = app.emit("display-mode-changed", mode);
+        }
+        result
     }
 
     /// Toggles between visible and (hidden | faded), per the configured action.
@@ -272,6 +308,12 @@ mod windows_impl {
             }
             _ => restore(app)?,
         }
+        let mode = match WidgetState::load() {
+            WidgetState::Visible => "normal",
+            WidgetState::Faded => "transparent",
+            WidgetState::Hiding | WidgetState::Hidden => "hide",
+        };
+        let _ = app.emit("display-mode-changed", mode);
         bump(&STATS.toggles);
         Ok(())
     }
@@ -302,7 +344,7 @@ mod windows_impl {
 
 #[cfg(windows)]
 pub(super) use windows_impl::{
-    apply_transparency_level, debug_snapshot, init, restore, restore_with_window,
+    apply_transparency_level, debug_snapshot, init, restore, restore_with_window, set_display_mode,
     set_listener_enabled, set_toggle_action, test_toggle,
 };
 
@@ -315,6 +357,10 @@ pub(super) fn set_toggle_action(_action: DesktopToggleAction) {}
 #[cfg(not(windows))]
 pub(super) fn restore(_app: &AppHandle) -> Result<(), String> {
     Ok(())
+}
+#[cfg(not(windows))]
+pub(super) fn set_display_mode(_app: &AppHandle, _mode: &str) -> Result<(), String> {
+    Err("Display modes are only supported on Windows".to_owned())
 }
 #[cfg(not(windows))]
 pub(super) fn test_toggle(_app: &AppHandle) -> Result<(), String> {

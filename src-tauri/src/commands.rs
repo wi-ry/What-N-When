@@ -1,4 +1,5 @@
 use super::*;
+use tauri::Emitter;
 
 fn restore_widget(app: &AppHandle) {
     if let Err(error) = desktop::restore(app) {
@@ -16,6 +17,18 @@ pub(super) fn get_options(
     store: State<'_, SettingsStore>,
 ) -> Result<OptionsView, String> {
     options_view(&app, store.options())
+}
+
+#[tauri::command]
+pub(super) fn set_display_mode(
+    app: AppHandle,
+    store: State<'_, SettingsStore>,
+    mode: String,
+) -> Result<(), String> {
+    if !store.options().show_display_mode_controls {
+        return Err("Display mode controls are disabled in Options".to_owned());
+    }
+    desktop::set_display_mode(&app, &mode)
 }
 
 #[tauri::command]
@@ -61,6 +74,9 @@ pub(super) fn save_options(
                 settings.window_bounds = None;
             }
         }
+        if let Some(v) = patch.show_display_mode_controls {
+            settings.options.show_display_mode_controls = v;
+        }
         if let Some(v) = patch.toggle_on_desktop_double_click {
             settings.options.toggle_on_desktop_double_click = v;
         }
@@ -101,6 +117,12 @@ pub(super) fn save_options(
     }
     if patch.transparency_level.is_some() {
         desktop::apply_transparency_level(&app);
+    }
+    if patch.show_display_mode_controls.is_some() {
+        let _ = app.emit(
+            "display-controls-availability-changed",
+            options.show_display_mode_controls,
+        );
     }
 
     Ok(options_view_with_autostart(options, open_at_login))
@@ -147,6 +169,10 @@ pub(super) fn reset_options(
     desktop::set_listener_enabled(false);
     desktop::set_toggle_action(DesktopToggleAction::default());
     restore_widget(&app);
+    let _ = app.emit(
+        "display-controls-availability-changed",
+        options.show_display_mode_controls,
+    );
     Ok(options_view_with_autostart(options, false))
 }
 
