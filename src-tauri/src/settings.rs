@@ -27,6 +27,7 @@ pub(super) enum DesktopToggleAction {
 #[serde(rename_all = "camelCase", default)]
 pub(super) struct Options {
     pub(super) remember_window_bounds: bool,
+    pub(super) show_display_mode_controls: bool,
     pub(super) toggle_on_desktop_double_click: bool,
     pub(super) desktop_toggle_action: DesktopToggleAction,
     pub(super) transparency_level: u8,
@@ -36,6 +37,7 @@ impl Default for Options {
     fn default() -> Self {
         Self {
             remember_window_bounds: true,
+            show_display_mode_controls: true,
             toggle_on_desktop_double_click: false,
             desktop_toggle_action: DesktopToggleAction::default(),
             transparency_level: 64,
@@ -73,6 +75,7 @@ pub(super) fn options_view_with_autostart(options: Options, open_at_login: bool)
 #[serde(rename_all = "camelCase", default)]
 pub(super) struct OptionsPatch {
     pub(super) remember_window_bounds: Option<bool>,
+    pub(super) show_display_mode_controls: Option<bool>,
     pub(super) open_at_login: Option<bool>,
     pub(super) toggle_on_desktop_double_click: Option<bool>,
     pub(super) desktop_toggle_action: Option<DesktopToggleAction>,
