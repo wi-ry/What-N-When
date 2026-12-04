@@ -6,7 +6,12 @@
   root.WhatNWhenDisplayModeControls = api;
 }(globalThis, () => ({
   getVisibleMode(options) {
-    if (!options.showDisplayModeControls) return null;
-    return options.desktopToggleAction === 'transparent' ? 'transparent' : 'hide';
+    // Only suppress the control when the user explicitly disabled it.
+    // Missing/older option payloads should not make both toolbar buttons vanish.
+    if (options?.showDisplayModeControls === false) return null;
+
+    // Hide is the persisted default. Fall back to it if an unexpected value
+    // arrives rather than hiding both controls.
+    return options?.desktopToggleAction === 'transparent' ? 'transparent' : 'hide';
   },
 })));
