@@ -87,6 +87,12 @@ appWindow.onFocusChanged(({ payload: focused }) => {
   if (focused) updateDisplayMode('normal');
 }).catch((error) => console.error('Could not subscribe to window focus changes:', error));
 
+window.__TAURI__.event.listen('display-controls-availability-changed', ({ payload: available }) => {
+  displayModeButtons.forEach((button) => {
+    button.hidden = !available;
+  });
+}).catch((error) => console.error('Could not subscribe to display control availability changes:', error));
+
 invoke('get_options')
   .then((options) => {
     displayModeButtons.forEach((button) => {
