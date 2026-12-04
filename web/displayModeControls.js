@@ -6,12 +6,10 @@
   root.WhatNWhenDisplayModeControls = api;
 }(globalThis, () => ({
   getVisibleMode(options) {
-    // Only suppress the control when the user explicitly disabled it.
-    // Missing/older option payloads should not make both toolbar buttons vanish.
+    // Desktop double-click is the master switch for all desktop toggle controls.
+    if (options?.toggleOnDesktopDoubleClick !== true) return null;
     if (options?.showDisplayModeControls === false) return null;
 
-    // Hide is the persisted default. Fall back to it if an unexpected value
-    // arrives rather than hiding both controls.
     return options?.desktopToggleAction === 'transparent' ? 'transparent' : 'hide';
   },
 })));
