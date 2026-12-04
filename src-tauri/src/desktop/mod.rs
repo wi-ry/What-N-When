@@ -271,6 +271,8 @@ mod windows_impl {
                 Ok(())
             }
             "transparent" => {
+                // Restore-only desktop clicks are only needed while the window is hidden.
+                RESTORE_ONLY_ENABLED.store(false, Ordering::Relaxed);
                 let window = main_window(app)?;
                 if !window.is_visible().map_err(|e| e.to_string())? {
                     set_window_alpha(&window, 0);
