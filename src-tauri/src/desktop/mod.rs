@@ -344,8 +344,8 @@ mod windows_impl {
 
 #[cfg(windows)]
 pub(super) use windows_impl::{
-    apply_transparency_level, debug_snapshot, init, restore, restore_with_window,
-    set_display_mode, set_listener_enabled, set_toggle_action, test_toggle,
+    apply_transparency_level, debug_snapshot, init, restore, restore_with_window, set_display_mode,
+    set_listener_enabled, set_toggle_action, test_toggle,
 };
 
 #[cfg(not(windows))]

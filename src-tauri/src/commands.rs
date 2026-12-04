@@ -119,7 +119,10 @@ pub(super) fn save_options(
         desktop::apply_transparency_level(&app);
     }
     if patch.show_display_mode_controls.is_some() {
-        let _ = app.emit("display-controls-availability-changed", options.show_display_mode_controls);
+        let _ = app.emit(
+            "display-controls-availability-changed",
+            options.show_display_mode_controls,
+        );
     }
 
     Ok(options_view_with_autostart(options, open_at_login))
@@ -166,7 +169,10 @@ pub(super) fn reset_options(
     desktop::set_listener_enabled(false);
     desktop::set_toggle_action(DesktopToggleAction::default());
     restore_widget(&app);
-    let _ = app.emit("display-controls-availability-changed", options.show_display_mode_controls);
+    let _ = app.emit(
+        "display-controls-availability-changed",
+        options.show_display_mode_controls,
+    );
     Ok(options_view_with_autostart(options, false))
 }
 
