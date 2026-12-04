@@ -14,6 +14,7 @@ test('transparency controls are visible only for enabled transparent desktop tog
 test('options patch omits unchanged autostart state', () => {
   const patch = buildOptionsPatch({
     rememberWindowBounds: true,
+    showDisplayModeControls: true,
     toggleOnDesktopDoubleClick: false,
     desktopToggleAction: 'hide',
     transparencyLevel: 64,
@@ -22,6 +23,7 @@ test('options patch omits unchanged autostart state', () => {
 
   assert.deepEqual(patch, {
     rememberWindowBounds: true,
+    showDisplayModeControls: true,
     toggleOnDesktopDoubleClick: false,
     desktopToggleAction: 'hide',
     transparencyLevel: 64,
@@ -31,11 +33,13 @@ test('options patch omits unchanged autostart state', () => {
 test('options patch includes an explicitly changed autostart state', () => {
   const patch = buildOptionsPatch({
     rememberWindowBounds: true,
+    showDisplayModeControls: false,
     toggleOnDesktopDoubleClick: true,
     desktopToggleAction: 'transparent',
     transparencyLevel: 90,
     openAtLogin: false,
   }, { openAtLogin: true });
 
+  assert.equal(patch.showDisplayModeControls, false);
   assert.equal(patch.openAtLogin, false);
 });
