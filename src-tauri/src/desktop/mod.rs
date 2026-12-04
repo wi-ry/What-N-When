@@ -44,7 +44,7 @@ mod windows_impl {
     use std::sync::mpsc::{self, Receiver, Sender};
     use std::sync::{Mutex, OnceLock, PoisonError};
     use std::time::Duration;
-    use tauri::{AppHandle, Manager};
+    use tauri::{AppHandle, Emitter, Manager};
     use windows_sys::Win32::Foundation::{
         CloseHandle, HANDLE, HWND, LPARAM, LRESULT, POINT, WPARAM,
     };
@@ -255,12 +255,13 @@ mod windows_impl {
         {
             fade_to(app, u8::MAX, FadeEnd::Keep);
         }
+        let _ = app.emit("display-mode-changed", "normal");
         Ok(())
     }
 
     /// Applies an explicit title-bar display mode.
     pub fn set_display_mode(app: &AppHandle, mode: &str) -> Result<(), String> {
-        match mode {
+        let result = match mode {
             "normal" => restore(app),
             "hide" => {
                 let _window = main_window(app)?;
@@ -280,7 +281,11 @@ mod windows_impl {
                 Ok(())
             }
             _ => Err(format!("Unknown display mode: {mode}")),
+        };
+        if result.is_ok() {
+            let _ = app.emit("display-mode-changed", mode);
         }
+        result
     }
 
     /// Toggles between visible and (hidden | faded), per the configured action.
