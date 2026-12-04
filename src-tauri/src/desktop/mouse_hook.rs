@@ -74,6 +74,7 @@ pub(super) fn click_worker(app: AppHandle, clicks: Receiver<ClickEvent>) {
 
     for click in clicks {
         let enabled = LISTENER_ENABLED.load(Ordering::Relaxed);
+        let restore_only = RESTORE_ONLY_ENABLED.load(Ordering::Relaxed);
 
         // SAFETY: WindowFromPoint may be called from any thread; the returned
         // handle is only used immediately below.
@@ -91,7 +92,7 @@ pub(super) fn click_worker(app: AppHandle, clicks: Receiver<ClickEvent>) {
         let mut on_empty_desktop = false;
         if surface == Surface::Desktop {
             bump(&STATS.desktop_surface_clicks);
-            if enabled {
+            if enabled || restore_only {
                 // A click on the desktop can still be a click on an *icon*: both
                 // live in the same SysListView32, so only a hit-test can tell.
                 // Icon clicks never toggle and reset any pending double-click.
@@ -114,7 +115,11 @@ pub(super) fn click_worker(app: AppHandle, clicks: Receiver<ClickEvent>) {
             .is_some_and(|first| is_double_click(&first, &click))
         {
             bump(&STATS.double_clicks);
-            dispatch_toggle(&app);
+            if enabled {
+                dispatch_toggle(&app);
+            } else if restore_only {
+                dispatch_restore(&app);
+            }
         } else {
             previous = Some(click);
         }
@@ -133,6 +138,20 @@ fn is_double_click(first: &ClickEvent, second: &ClickEvent) -> bool {
     second.time.wrapping_sub(first.time) <= max_time
         && (second.pt.x - first.pt.x).abs() <= max_dx
         && (second.pt.y - first.pt.y).abs() <= max_dy
+}
+
+fn dispatch_restore(app: &AppHandle) {
+    bump(&STATS.toggle_dispatches);
+    let ui_app = app.clone();
+    if let Err(error) = app.run_on_main_thread(move || {
+        bump(&STATS.toggle_ui_thread);
+        match restore(&ui_app) {
+            Ok(()) => STATS.set_toggle_result("Widget restored from desktop double-click"),
+            Err(error) => STATS.set_toggle_result(format!("Restore failed: {error}")),
+        }
+    }) {
+        STATS.set_toggle_result(format!("Could not schedule restore callback: {error}"));
+    }
 }
 
 fn dispatch_toggle(app: &AppHandle) {
