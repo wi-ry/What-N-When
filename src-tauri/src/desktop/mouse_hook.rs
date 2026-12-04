@@ -57,7 +57,11 @@ unsafe extern "system" fn mouse_hook(code: i32, wparam: WPARAM, lparam: LPARAM) 
         // Release builds skip the work entirely while the feature is off.
         if let Some(tx) = CLICK_TX
             .get()
-            .filter(|_| LISTENER_ENABLED.load(Ordering::Relaxed) || cfg!(debug_assertions))
+            .filter(|_| {
+                LISTENER_ENABLED.load(Ordering::Relaxed)
+                    || RESTORE_ONLY_ENABLED.load(Ordering::Relaxed)
+                    || cfg!(debug_assertions)
+            })
         {
             let _ = tx.send(ClickEvent {
                 pt: event.pt,
