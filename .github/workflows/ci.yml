@@ -127,7 +127,7 @@ jobs:
 
       - name: Package MSIX
         shell: pwsh
-
+        run: .github\\scripts\\package-msix.ps1
 
       - name: Prepare portable executable
         shell: pwsh
@@ -144,7 +144,6 @@ jobs:
           path: src-tauri/target/release/What-N-When_pr-${{ github.event.pull_request.number }}_${{ github.sha }}_x64-portable.exe
           if-no-files-found: error
           retention-days: 14
-        run: .github\scripts\package-msix.ps1
 
   ci-gate:
     name: CI gate
