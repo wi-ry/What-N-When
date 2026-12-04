@@ -254,6 +254,30 @@ mod windows_impl {
         Ok(())
     }
 
+    /// Applies an explicit title-bar display mode.
+    pub fn set_display_mode(app: &AppHandle, mode: &str) -> Result<(), String> {
+        match mode {
+            "normal" => restore(app),
+            "hide" => {
+                let _window = main_window(app)?;
+                WidgetState::Hiding.store();
+                fade_to(app, 0, FadeEnd::Hide);
+                Ok(())
+            }
+            "transparent" => {
+                let window = main_window(app)?;
+                if !window.is_visible().map_err(|e| e.to_string())? {
+                    set_window_alpha(&window, 0);
+                    window.show().map_err(|e| e.to_string())?;
+                }
+                WidgetState::Faded.store();
+                fade_to(app, alpha_from_level(configured_level(app)), FadeEnd::Keep);
+                Ok(())
+            }
+            _ => Err(format!("Unknown display mode: {mode}")),
+        }
+    }
+
     /// Toggles between visible and (hidden | faded), per the configured action.
     pub fn toggle(app: &AppHandle) -> Result<(), String> {
         let window = main_window(app)?;
@@ -303,7 +327,7 @@ mod windows_impl {
 #[cfg(windows)]
 pub(super) use windows_impl::{
     apply_transparency_level, debug_snapshot, init, restore, restore_with_window,
-    set_listener_enabled, set_toggle_action, test_toggle,
+    set_display_mode, set_listener_enabled, set_toggle_action, test_toggle,
 };
 
 #[cfg(not(windows))]
@@ -315,6 +339,10 @@ pub(super) fn set_toggle_action(_action: DesktopToggleAction) {}
 #[cfg(not(windows))]
 pub(super) fn restore(_app: &AppHandle) -> Result<(), String> {
     Ok(())
+}
+#[cfg(not(windows))]
+pub(super) fn set_display_mode(_app: &AppHandle, _mode: &str) -> Result<(), String> {
+    Err("Display modes are only supported on Windows".to_owned())
 }
 #[cfg(not(windows))]
 pub(super) fn test_toggle(_app: &AppHandle) -> Result<(), String> {
