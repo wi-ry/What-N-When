@@ -19,6 +19,18 @@ pub(super) fn get_options(
 }
 
 #[tauri::command]
+pub(super) fn set_display_mode(
+    app: AppHandle,
+    store: State<'_, SettingsStore>,
+    mode: String,
+) -> Result<(), String> {
+    if !store.options().show_display_mode_controls {
+        return Err("Display mode controls are disabled in Options".to_owned());
+    }
+    desktop::set_display_mode(&app, &mode)
+}
+
+#[tauri::command]
 pub(super) fn is_debug_build() -> bool {
     cfg!(debug_assertions)
 }
@@ -60,6 +72,9 @@ pub(super) fn save_options(
             if !v {
                 settings.window_bounds = None;
             }
+        }
+        if let Some(v) = patch.show_display_mode_controls {
+            settings.options.show_display_mode_controls = v;
         }
         if let Some(v) = patch.toggle_on_desktop_double_click {
             settings.options.toggle_on_desktop_double_click = v;
