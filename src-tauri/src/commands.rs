@@ -25,7 +25,8 @@ pub(super) fn set_display_mode(
     store: State<'_, SettingsStore>,
     mode: String,
 ) -> Result<(), String> {
-    if !store.options().show_display_mode_controls {
+    let options = store.options();
+    if !options.toggle_on_desktop_double_click || !options.show_display_mode_controls {
         return Err("Display mode controls are disabled in Options".to_owned());
     }
     desktop::set_display_mode(&app, &mode)
@@ -118,11 +119,15 @@ pub(super) fn save_options(
     if patch.transparency_level.is_some() {
         desktop::apply_transparency_level(&app);
     }
-    if patch.show_display_mode_controls.is_some() || patch.desktop_toggle_action.is_some() {
+    if patch.show_display_mode_controls.is_some()
+        || patch.toggle_on_desktop_double_click.is_some()
+        || patch.desktop_toggle_action.is_some()
+    {
         let _ = app.emit(
             "display-controls-changed",
             serde_json::json!({
                 "showDisplayModeControls": options.show_display_mode_controls,
+                "toggleOnDesktopDoubleClick": options.toggle_on_desktop_double_click,
                 "desktopToggleAction": match options.desktop_toggle_action {
                     DesktopToggleAction::Hide => "hide",
                     DesktopToggleAction::Transparent => "transparent",
