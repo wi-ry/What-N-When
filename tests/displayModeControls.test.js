@@ -53,13 +53,13 @@ test('places the selected display control immediately before Settings in the tit
   assert.ok(hide < transparent && transparent < settings && settings < refresh && refresh < close);
 });
 
-test('anchors all title bar controls to the right when display controls are enabled', () => {
+test('anchors all title bar controls together on the right', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const html = fs.readFileSync(path.join(__dirname, '../web/index.html'), 'utf8');
 
-  assert.match(html, /#options-btn\s*\{\s*margin-left:\s*auto;\s*\}/);
-  assert.doesNotMatch(html, /\.display-mode-btn\s*\{\s*margin-left:\s*auto;\s*\}/);
+  assert.match(html, /#titlebar-actions\s*\{[^}]*margin-left:\s*auto;/);
+  assert.match(html, /<div id="titlebar-actions">[\s\S]*id="hide-mode-btn"[\s\S]*id="transparent-mode-btn"[\s\S]*id="options-btn"[\s\S]*id="refresh-btn"[\s\S]*id="close-btn"[\s\S]*<\/div>/);
 });
 
 test('hides all display controls when desktop double-click toggle is disabled', () => {
