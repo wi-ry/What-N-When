@@ -145,7 +145,7 @@ jobs:
           .github/scripts/validate-release.ps1 -Version $version
 
       - name: Upload Windows PR builds
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: What-N-When-pr-${{ github.event.pull_request.number }}-${{ github.sha }}-windows-x64
           path: |
